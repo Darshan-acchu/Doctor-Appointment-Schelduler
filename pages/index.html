@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediBook — Doctor Appointment Scheduler</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+  <a href="#" class="navbar-brand" onclick="navigateTo('home')">
+    <div class="brand-icon">🏥</div>
+    MediBook
+  </a>
+  <div class="navbar-nav">
+    <a class="nav-link active" data-page="home" href="#" onclick="navigateTo('home')">🏠 Home</a>
+    <a class="nav-link" data-page="wsdl-page" href="#" onclick="navigateTo('wsdl-page');loadWSDLViewer()">🔧 Services (WSDL)</a>
+
+    <!-- Guest Nav -->
+    <div id="guest-nav" style="display:flex;gap:0.5rem">
+      <button class="btn-nav btn-nav-outline" onclick="openAuthModal('patient-login')">Login</button>
+      <button class="btn-nav btn-nav-solid" onclick="openAuthModal('patient-register')">Sign Up</button>
+    </div>
+
+    <!-- Auth Nav -->
+    <div id="auth-nav" style="display:none;align-items:center;gap:0.5rem">
+      <span id="user-display" style="font-size:0.88rem;font-weight:600;color:var(--primary)"></span>
+      <a class="nav-link" data-page="patient-dashboard" href="#" onclick="navigateTo('patient-dashboard');loadPatientDashboard()" id="patient-nav-link">📅 My Appointments</a>
+      <a class="nav-link" data-page="clinic-dashboard" href="#" onclick="navigateTo('clinic-dashboard');loadClinicDashboard()" id="clinic-nav-link" style="display:none">📊 Dashboard</a>
+      <button class="btn-nav btn-nav-outline" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ========== HOME PAGE ========== -->
+<div class="page active" id="home">
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Book Doctor Appointments<br>the Smart Way</h1>
+    <p>An SOA-based appointment scheduling system where clinics publish their services via WSDL and patients seamlessly book appointments.</p>
+    <div class="hero-actions">
+      <button class="btn-hero-primary" onclick="openAuthModal('patient-register')">Get Started Free</button>
+      <button class="btn-hero-outline" onclick="navigateTo('wsdl-page');loadWSDLViewer()">🔧 Explore Services</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-item"><div class="val">SOA</div><div class="lbl">Architecture</div></div>
+    <div class="stat-item"><div class="val">WSDL</div><div class="lbl">Service Description</div></div>
+    <div class="stat-item"><div class="val">REST</div><div class="lbl">API Layer</div></div>
+    <div class="stat-item"><div class="val">MySQL</div><div class="lbl">Database</div></div>
+    <div class="stat-item"><div class="val">JWT</div><div class="lbl">Authentication</div></div>
+  </div>
+
+  <!-- SOA Architecture -->
+  <div class="section" style="background:white;border-bottom:1px solid var(--border)">
+    <div class="container">
+      <div class="section-title">🏗️ SOA Architecture</div>
+      <div class="section-subtitle">How clinics publish services and patients consume them</div>
+      <div class="soa-flow">
+        <div class="soa-node">
+          <div class="icon">🏥</div>
+          <div class="title">Service Provider</div>
+          <div class="sub">Clinic publishes<br>WSDL endpoint</div>
+        </div>
+        <div class="soa-arrow">→</div>
+        <div class="soa-node" style="border-color:var(--primary);background:var(--primary-pale)">
+          <div class="icon">📋</div>
+          <div class="title">Service Registry</div>
+          <div class="sub">UDDI-like<br>discovery registry</div>
+        </div>
+        <div class="soa-arrow">→</div>
+        <div class="soa-node">
+          <div class="icon">👤</div>
+          <div class="title">Service Consumer</div>
+          <div class="sub">Patient discovers<br>& books appointment</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:1.2rem">
+        <span style="font-size:0.85rem;color:var(--text-muted)">
+          📄 WSDL defines operations: <code style="background:var(--bg);padding:2px 6px;border-radius:4px">getDoctors • getAvailableSlots • bookAppointment • cancelAppointment</code>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinics -->
+  <div class="section">
+    <div class="container">
+      <div class="section-title">🏥 Available Clinics</div>
+      <div class="section-subtitle">Each clinic exposes its WSDL for service discovery — click to book</div>
+      <div class="grid-3" id="clinics-grid">
+        <div class="loading"><span class="spinner"></span> Loading...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="section" style="background:white">
+    <div class="container">
+      <div class="section-title">✨ System Features</div>
+      <div class="section-subtitle">Built as a complete SOA project for Web Services subject</div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-icon" style="background:#e8f4fd;color:#0077b6">📄</div>
+          <div class="card-title" style="margin-top:0.8rem">WSDL Service Description</div>
+          <div class="card-body">Each clinic auto-generates a WSDL file describing its appointment booking operations, data types, and SOAP bindings.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:#fff3e0;color:#e65100">📚</div>
+          <div class="card-title" style="margin-top:0.8rem">Service Registry (UDDI)</div>
+          <div class="card-body">A centralized registry where clinics publish their services. Patients can discover available clinics and their endpoints.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:#f3e5f5;color:#7b1fa2">🔌</div>
+          <div class="card-title" style="margin-top:0.8rem">REST API Backend</div>
+          <div class="card-body">Full Node.js + Express REST API with JWT authentication, MySQL database, and complete CRUD operations.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:#e8f5e9;color:#2e7d32">📅</div>
+          <div class="card-title" style="margin-top:0.8rem">Slot Management</div>
+          <div class="card-body">Clinics generate time slots for doctors. Patients browse available slots and book appointments in real-time.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:#fce4ec;color:#c62828">🔐</div>
+          <div class="card-title" style="margin-top:0.8rem">Dual Authentication</div>
+          <div class="card-body">Separate login systems for clinics (service providers) and patients (service consumers) with JWT tokens.</div>
+        </div>
+        <div class="card">
+          <div class="card-icon" style="background:#e0f7fa;color:#00838f">📊</div>
+          <div class="card-title" style="margin-top:0.8rem">Dashboards</div>
+          <div class="card-body">Clinic dashboard for managing appointments and doctors. Patient dashboard for viewing and managing bookings.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clinic CTA -->
+  <div class="section" style="background:linear-gradient(135deg,var(--primary),#083d34);color:white;text-align:center">
+    <div class="container">
+      <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;margin-bottom:0.7rem">Are you a Clinic?</div>
+      <p style="opacity:0.85;margin-bottom:1.5rem">Register your clinic, add doctors, publish your WSDL, and start accepting appointments today.</p>
+      <button class="btn-hero-primary" onclick="openAuthModal('clinic-register')">Register Your Clinic</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== WSDL / SERVICE REGISTRY PAGE ========== -->
+<div class="page" id="wsdl-page">
+  <div class="container section">
+    <div class="section-title">🔧 Service Registry (UDDI)</div>
+    <div class="section-subtitle">All published WSDL services — the SOA service discovery mechanism</div>
+
+    <!-- SOA Explanation -->
+    <div class="card" style="margin-bottom:2rem;border-color:var(--primary);border-left:4px solid var(--primary)">
+      <div style="font-weight:700;margin-bottom:0.5rem;color:var(--primary)">📘 What is WSDL?</div>
+      <div style="font-size:0.9rem;color:var(--text-muted);line-height:1.8">
+        <strong>WSDL (Web Services Description Language)</strong> is an XML document that describes a web service. In this SOA system, each clinic publishes a WSDL that defines:<br>
+        • <strong>Types</strong> — Data structures (Appointment, Doctor, TimeSlot, etc.)<br>
+        • <strong>Messages</strong> — Input/output parameters for each operation<br>
+        • <strong>PortType</strong> — Abstract operations the service provides<br>
+        • <strong>Binding</strong> — SOAP protocol and transport details<br>
+        • <strong>Service</strong> — Network address to access the service
+      </div>
+    </div>
+
+    <div id="wsdl-services-list">
+      <div class="loading"><span class="spinner"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PATIENT DASHBOARD ========== -->
+<div class="page" id="patient-dashboard">
+  <div class="container section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+      <div>
+        <div class="section-title">📅 My Appointments</div>
+        <div class="section-subtitle">Manage your healthcare bookings</div>
+      </div>
+      <button class="btn btn-primary" onclick="navigateTo('home')">+ Book New</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="dash-grid">
+      <div class="stat-card">
+        <div class="icon" style="background:#e8f5f2;color:var(--primary)">📋</div>
+        <div><div class="num" id="pd-total">0</div><div class="label">Total Booked</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon" style="background:#fff3e0;color:#e65100">⏳</div>
+        <div><div class="num" id="pd-upcoming">0</div><div class="label">Upcoming</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon" style="background:var(--success-light);color:var(--success)">✅</div>
+        <div><div class="num" id="pd-completed">0</div><div class="label">Completed</div></div>
+      </div>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card" style="padding:0">
+      <div style="padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);font-weight:700">All Appointments</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Doctor</th>
+              <th>Clinic</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="patient-appointments-body">
+            <tr><td colspan="6"><div class="loading"><span class="spinner"></span></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CLINIC DASHBOARD ========== -->
+<div class="page" id="clinic-dashboard">
+  <div class="container section">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+      <div>
+        <div class="section-title">📊 Clinic Dashboard</div>
+        <div class="section-subtitle">Manage doctors, slots, and appointments</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchClinicTab('appointments', this)">📅 Appointments</button>
+      <button class="tab-btn" onclick="switchClinicTab('doctors', this);loadClinicDoctors()">👨‍⚕️ Doctors</button>
+    </div>
+
+    <!-- Stats -->
+    <div class="dash-grid" id="clinic-stats">
+      <div class="stat-card">
+        <div class="icon" style="background:#e8f5f2;color:var(--primary)">👨‍⚕️</div>
+        <div><div class="num" id="cd-doctors">0</div><div class="label">Doctors</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon" style="background:#e8eaf6;color:#3949ab">📋</div>
+        <div><div class="num" id="cd-total">0</div><div class="label">Total Appointments</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon" style="background:#fff8e1;color:#f57f17">⏳</div>
+        <div><div class="num" id="cd-pending">0</div><div class="label">Pending</div></div>
+      </div>
+      <div class="stat-card">
+        <div class="icon" style="background:var(--success-light);color:var(--success)">📆</div>
+        <div><div class="num" id="cd-today">0</div><div class="label">Today</div></div>
+      </div>
+    </div>
+
+    <!-- Appointments Tab -->
+    <div id="tab-appointments">
+      <div class="card" style="padding:0">
+        <div style="padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);font-weight:700">All Appointments</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Reason</th>
+                <th>Update</th>
+              </tr>
+            </thead>
+            <tbody id="clinic-appointments-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Doctors Tab -->
+    <div id="tab-doctors" style="display:none">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+        <button class="btn btn-primary" onclick="openAddDoctorModal()">+ Add Doctor</button>
+      </div>
+      <div class="grid-3" id="clinic-doctors-grid">
+        <div class="loading"><span class="spinner"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== AUTH MODAL ========== -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Welcome to MediBook</div>
+      <button class="modal-close" onclick="closeAuthModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Tabs -->
+      <div class="tabs" style="margin-bottom:1.2rem">
+        <button class="tab-btn auth-tab active" data-tab="patient-login" onclick="switchAuthTab('patient-login')">Patient Login</button>
+        <button class="tab-btn auth-tab" data-tab="patient-register" onclick="switchAuthTab('patient-register')">Patient Register</button>
+        <button class="tab-btn auth-tab" data-tab="clinic-login" onclick="switchAuthTab('clinic-login')">Clinic Login</button>
+        <button class="tab-btn auth-tab" data-tab="clinic-register" onclick="switchAuthTab('clinic-register')">Clinic Register</button>
+      </div>
+
+      <!-- Patient Login -->
+      <form id="patient-login-form" onsubmit="handleLogin(event,'patient')">
+        <div class="alert"></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="email" placeholder="patient@example.com" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" type="password" name="password" placeholder="Your password" required></div>
+        <button type="submit" class="btn btn-primary btn-full">Login as Patient</button>
+        <p style="text-align:center;margin-top:0.8rem;font-size:0.85rem;color:var(--text-muted)">Test: patient@test.com / password</p>
+      </form>
+
+      <!-- Patient Register -->
+      <form id="patient-register-form" onsubmit="handleRegister(event,'patient')" style="display:none">
+        <div class="alert"></div>
+        <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" type="text" name="name" placeholder="Your full name" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="email" placeholder="your@email.com" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" type="password" name="password" placeholder="Create password" required></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" type="tel" name="phone" placeholder="10-digit mobile number"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+          <div class="form-group"><label class="form-label">Gender</label><select class="form-control" name="gender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div class="form-group"><label class="form-label">Blood Group</label><input class="form-control" type="text" name="blood_group" placeholder="A+, B-, O+..."></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Patient Account</button>
+      </form>
+
+      <!-- Clinic Login -->
+      <form id="clinic-login-form" onsubmit="handleLogin(event,'clinic')" style="display:none">
+        <div class="alert"></div>
+        <div class="form-group"><label class="form-label">Clinic Email</label><input class="form-control" type="email" name="email" placeholder="clinic@example.com" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" type="password" name="password" placeholder="Your password" required></div>
+        <button type="submit" class="btn btn-primary btn-full">Login as Clinic</button>
+        <p style="text-align:center;margin-top:0.8rem;font-size:0.85rem;color:var(--text-muted)">Test: apollo@clinic.com / password</p>
+      </form>
+
+      <!-- Clinic Register -->
+      <form id="clinic-register-form" onsubmit="handleRegister(event,'clinic')" style="display:none">
+        <div class="alert"></div>
+        <div class="form-group"><label class="form-label">Clinic Name</label><input class="form-control" type="text" name="name" placeholder="Clinic / Hospital name" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-control" type="email" name="email" placeholder="clinic@email.com" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input class="form-control" type="password" name="password" placeholder="Create password" required></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-control" type="tel" name="phone" placeholder="Clinic phone number"></div>
+        <div class="form-group"><label class="form-label">Specialty</label><input class="form-control" type="text" name="specialty" placeholder="e.g. Multi-Specialty, Cardiology..."></div>
+        <div class="form-group"><label class="form-label">Address</label><input class="form-control" type="text" name="address" placeholder="Clinic address"></div>
+        <div class="form-group"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="2" placeholder="Brief description of your clinic"></textarea></div>
+        <button type="submit" class="btn btn-primary btn-full">Register Clinic</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== BOOKING MODAL ========== -->
+<div class="modal-overlay" id="booking-modal">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <div class="modal-title">📅 Book Appointment</div>
+      <button class="modal-close" onclick="closeBookingModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem">at <strong id="booking-clinic-name"></strong></p>
+
+      <!-- Step 1: Select Doctor -->
+      <div class="booking-step" id="booking-step-1">
+        <div style="font-weight:700;margin-bottom:0.8rem">Step 1: Select a Doctor</div>
+        <div id="booking-doctors"></div>
+      </div>
+
+      <!-- Step 2: Select Slot -->
+      <div class="booking-step" id="booking-step-2" style="display:none">
+        <div style="font-weight:700;margin-bottom:0.8rem">Step 2: Choose Date & Time Slot</div>
+        <div style="color:var(--text-muted);font-size:0.85rem;margin-bottom:0.8rem">Doctor: <strong id="booking-doctor-name"></strong></div>
+        <div class="form-group">
+          <label class="form-label">Select Date</label>
+          <input class="form-control" type="date" id="booking-date" onchange="loadSlots()">
+        </div>
+        <div id="booking-slots"></div>
+        <div style="margin-top:0.5rem;font-size:0.85rem;color:var(--text-muted)">Selected: <strong id="booking-slot-time">None</strong></div>
+        <div class="form-group" style="margin-top:1rem">
+          <label class="form-label">Reason for Visit (Optional)</label>
+          <textarea class="form-control" id="booking-reason" rows="2" placeholder="Describe your symptoms..."></textarea>
+        </div>
+        <div style="display:flex;gap:0.8rem;margin-top:1rem">
+          <button class="btn btn-outline" onclick="showBookingStep(1)">← Back</button>
+          <button class="btn btn-primary" id="confirm-booking-btn" onclick="confirmBooking()" style="flex:1">Confirm Booking ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ADD DOCTOR MODAL ========== -->
+<div class="modal-overlay" id="add-doctor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👨‍⚕️ Add Doctor</div>
+      <button class="modal-close" onclick="closeAddDoctorModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="handleAddDoctor(event)">
+        <div class="alert"></div>
+        <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" type="text" name="name" placeholder="Dr. Full Name" required></div>
+        <div class="form-group"><label class="form-label">Specialty</label><input class="form-control" type="text" name="specialty" placeholder="e.g. Cardiology, General Medicine" required></div>
+        <div class="form-group"><label class="form-label">Qualification</label><input class="form-control" type="text" name="qualification" placeholder="e.g. MBBS, MD (Cardiology)"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+          <div class="form-group"><label class="form-label">Experience (years)</label><input class="form-control" type="number" name="experience_years" value="0" min="0"></div>
+          <div class="form-group"><label class="form-label">Consultation Fee (₹)</label><input class="form-control" type="number" name="consultation_fee" value="500" min="0"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+          <div class="form-group"><label class="form-label">Available Days</label><input class="form-control" type="text" name="available_days" value="Mon,Tue,Wed,Thu,Fri" placeholder="Mon,Tue,Wed..."></div>
+          <div class="form-group"><label class="form-label">Slot Duration (min)</label><input class="form-control" type="number" name="slot_duration_minutes" value="30" min="15"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Bio</label><textarea class="form-control" name="bio" rows="2" placeholder="Short bio..."></textarea></div>
+        <button type="submit" class="btn btn-primary btn-full">Add Doctor</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GENERATE SLOTS MODAL ========== -->
+<div class="modal-overlay" id="generate-slots-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">🕐 Generate Time Slots</div>
+      <button class="modal-close" onclick="closeGenerateSlotsModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1rem">For: <strong id="slot-doctor-name"></strong></p>
+      <form onsubmit="handleGenerateSlots(event)">
+        <div class="form-group"><label class="form-label">Date</label><input class="form-control" type="date" name="date" required></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+          <div class="form-group"><label class="form-label">Start Time</label><input class="form-control" type="time" name="start_time" value="09:00" required></div>
+          <div class="form-group"><label class="form-label">End Time</label><input class="form-control" type="time" name="end_time" value="17:00" required></div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem">Slots will be auto-generated based on the doctor's slot duration setting.</p>
+        <button type="submit" class="btn btn-primary btn-full">Generate Slots</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div id="toast"></div>
+
+<script src="../js/app.js"></script>
+<script>
+function switchClinicTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-appointments').style.display = tab === 'appointments' ? 'block' : 'none';
+  document.getElementById('tab-doctors').style.display = tab === 'doctors' ? 'block' : 'none';
+}
+
+// Update nav links visibility based on role
+document.addEventListener('DOMContentLoaded', () => {
+  const patientLink = document.getElementById('patient-nav-link');
+  const clinicLink = document.getElementById('clinic-nav-link');
+  if (currentUser) {
+    if (currentUser.role === 'patient') {
+      patientLink.style.display = 'block';
+      clinicLink.style.display = 'none';
+    } else {
+      patientLink.style.display = 'none';
+      clinicLink.style.display = 'block';
+    }
+  }
+});
+</script>
+</body>
+</html>
